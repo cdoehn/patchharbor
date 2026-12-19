@@ -1,7 +1,7 @@
 {
   "branch": "main",
-  "commit": "10c9aa2c40ef4be60d22abfb46257f87967b8259",
-  "run_url": "https://github.com/cdoehn/patchharbor/actions/runs/48960143314",
+  "commit": "f69ceefa7e1b726a066ae7d72628d579e52f4fc6",
+  "run_url": "https://github.com/cdoehn/patchharbor/actions/runs/50511439696",
   "schema": 1,
-  "status": "passed"
+  "status": "queued"
 }
