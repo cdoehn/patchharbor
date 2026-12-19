@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/patchharbor-logo-dark.svg">
+    <img src="assets/branding/patchharbor-logo.svg" alt="PatchHarbor – Patch-Paket logo" width="680">
+  </picture>
+</p>
+
 # PatchHarbor
 
 [![Latest GitHub release](https://img.shields.io/github/v/release/cdoehn/patchharbor)](https://github.com/cdoehn/patchharbor/releases/latest)
