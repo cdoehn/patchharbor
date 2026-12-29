@@ -177,7 +177,10 @@ def create_repository(site, candidate, manifest, key, *, date=None):
     key.sign(target, target.with_name('Release.gpg'))
     (site / 'patchharbor.asc').write_bytes(key.public_key())
     (site / 'index.html').write_text('<!doctype html><meta charset="utf-8"><title>PatchHarbor APT</title>'
-        '<h1>PatchHarbor APT repository</h1><p>Installation: <code>patchharbor help installation</code>.</p>'
+        '<h1>PatchHarbor APT repository</h1>'
+        '<p><a href="https://github.com/cdoehn/patchharbor/blob/main/README.md#ubuntu-apt">'
+        'Install PatchHarbor on Ubuntu with APT</a> (amd64)</p>'
+        '<p>After installation, run <code>patchharbor help installation</code> for offline help.</p>'
         '<p><a href="patchharbor.asc">Signing key</a> · '
         '<a href="https://github.com/cdoehn/patchharbor/releases">Verified releases</a></p>\n', encoding='utf-8')
     require(_signed_files(site, key) == inventory, 'signed repository self-verification failed')
