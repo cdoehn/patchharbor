@@ -1,5 +1,15 @@
 # PatchHarbor – Spezifikations-Changelog
 
+## 2.0.6 — Bedienung vor und nach der Installation
+
+- Die englische README enthält Installation, Quickstart, Tutorial und die
+  vollständige öffentliche CLI einschließlich Watcher, Optionen und Hilfethemen.
+  Die vollständige Offline-Hilfe bleibt erhalten. § 4.4 definiert den Abgleich.
+- §§ 5 und 36.4 trennen State, Task und Result. Die Beschreibung folgt den
+  vorhandenen Ausgabeversionen 1 bis 4, insbesondere Execute 3 mit separatem
+  Replay-Abschluss. Der ausführbare JSON-Vertrag ändert sich dadurch nicht.
+- Beide Handoff-Helfer sind im Protokoll erfasst. Alte Pakete werden nicht migriert.
+
 ## 2.0.5 — vorbereitete Weiterentwicklung
 
 - Ausgabe-Tool statt duplizierter Chat-Masken, zwei hashgebundene Handoff-Helfer.

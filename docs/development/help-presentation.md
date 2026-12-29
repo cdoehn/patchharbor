@@ -1,7 +1,9 @@
 # CLI help presentation contract
 
-The installed English CLI is the operator manual. This engineering contract
-describes its rendering boundary, not a second command reference.
+The [English README](../../README.md#command-reference) and installed help
+cover the same public commands, including aliases and the standalone watcher.
+The [documentation contract](specification/SPECIFICATION.md#44-dokumentation-und-chat-initialisierung)
+defines their scope. This document governs terminal rendering.
 
 The visual reference is the supplied SpecRoad help design 15 (Registerbaum):
 alphabetical command groups, tree branches, indented descriptions, section rules
@@ -26,7 +28,7 @@ No progress indicator or completion claim implies an operation ran while reading
 Help must not read registrations, inspect repositories, start polling, install
 a service, execute a package or fetch data. Parser action/exit behavior and the
 machine-result schemas are unaffected by help styling. Root/group help points
-to the next command's help; detailed operating guidance stays in the CLI.
+to the next command's help; operating guidance must also work offline.
 
 ## Output policy and acceptance
 

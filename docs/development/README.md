@@ -1,8 +1,9 @@
 # PatchHarbor development
 
-Operator instructions live in the installed English CLI: `patchharbor --help`,
-`patchharbor help` and command/subcommand `--help`. This directory contains
-engineering contracts and records, not another operator CLI reference.
+The [project README](../../README.md) covers installation, first use and
+the complete English command reference. The installed CLI provides offline
+instructions through `patchharbor --help`, `patchharbor help` and command
+or subcommand `--help`. This directory holds engineering contracts and records.
 
 ## Current contracts
 

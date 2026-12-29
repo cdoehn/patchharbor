@@ -11,10 +11,10 @@ es gibt keinen Konverter und keine alten Python-API-Aliase.
 | Task | `task.json`, Marker `patch-harbor-task-bundle`, Format 3 |
 | State | `manifest.json`, Marker `patch-harbor-state-bundle`, Format 5, Operation `bundle` |
 | Result | `manifest.json`, Marker `patch-harbor-result-bundle`, Format 5 |
-| Environment | Marker `patch-harbor-environment`, Format 3 mit separatem Helfer, `bundle_type: State`, `Task` oder `Result`, alle drei `filename_schemas` |
+| Environment | Marker `patch-harbor-environment`, Format 3 mit zwei separaten Helfern, `bundle_type: State`, `Task` oder `Result`, alle drei `filename_schemas` |
 | Runtime-Metadaten | Format 3, `task_formats: [3]`, `state_formats: [5]`, `result_formats: [5]`, Operationen `inspect_task`, `validate_task`, `pack_task` |
 | Bundle JSON | `output_version: 2`, `state_bundle_status`, `state_bundle_path` |
-| Execute JSON | `output_version: 2`, `command: execute` |
+| Execute JSON | `output_version: 3`, `command: execute`, `attempt_persistence` |
 | Pack / Inspect / Validate JSON | `output_version: 4` |
 | Integration / Snapshot / Guarded Execute | Je Vertrag 2; `guarded_execute_contract_version` |
 | Replay-Ablage | Format 5 mit `task_bundle` und `execute_status`; ältere Schemata werden unverändert abgelehnt; keine Migration |
@@ -64,8 +64,8 @@ behalten ihre fachlich richtigen Namen. Die PYZ-Rezeptversion und das Core-Profi
 ohne Watcher bleiben unverändert.
 
 Die Begleitressourcen sind in [Chat-Handoff](chat-handoff.md) festgelegt.
-State und Result tragen `tools/pyz_bootstrap.py` im Root; Tasks ausschließlich unter
-`PATCHHARBOR_META/tools/pyz_bootstrap.py`. Begleitdatenformat 3 hat einen Pflicht-
-Deskriptor `bootstrap: {path, size, sha256}`. Hashprüfung authentifiziert keinen
+State und Result enthalten `tools/pyz_bootstrap.py` und `tools/chat_output.py`.
+Tasks enthalten beide unter `PATCHHARBOR_META/tools/`. Begleitdatenformat 3
+bindet `bootstrap` und `chat_output` jeweils über `path`, `size` und `sha256`. Hashprüfung authentifiziert keinen
 Absender. Frühere Begleitdatenpaare werden abgelehnt. Task 3 sowie State und Result 5
 tragen die exakte Produktversion; Replay-Schema 5 bleibt unverändert.

@@ -1,6 +1,11 @@
 # PatchHarbor – Spezifikation
 
-> **Aktuelle Weiterentwicklung auf dev:** `patchharbor help packages`
+> **Aktuelle Bedienung:** Die [englische README](../../../README.md) und die installierte CLI-Hilfe
+> dokumentieren alle öffentlichen Befehle und Optionen. §§ 4.4 und 5 mit dem
+> [aktuellen Paketvertrag](CURRENT_PACKAGE_CONTRACT.md) und [Protokoll](../protocol-2.md)
+> ersetzen ältere Einschränkungen der Bedienungsanleitung und Beispiele für abgelöste Formate.
+>
+> **Aktuelle Paketrollen:** `patchharbor help packages`
 > trennt Zustandsaufnahme und Ausführungsergebnis. `bundle` erzeugt State, `execute` Result.
 > Beide sind passive Referenzen; nur Result kann einen Execute belegen.
 >
@@ -604,69 +609,91 @@ Archivpräferenz werden ausdrücklich gewählt. Die bisherige ID, Registry, loka
 Git-Ausnahme und Replay-Belege bleiben erhalten. Bereits gültige lokale Dateien
 werden nicht überschrieben. `register --new-id` ist keine Reparaturfunktion.
 Vor Installation/Handänderung aktive Applies abschließen und Watcher stoppen;
-CLI und Watcher gemeinsam auf denselben Stand bringen. Der README beschreibt
+CLI und Watcher gemeinsam auf denselben Stand bringen. Die README beschreibt
 diesen einmaligen Handablauf, keinen vom Programm ausgeführten Migrationscode.
 
 ### 4.4 Dokumentation und Chat-Initialisierung
 
-- Die Installations- und Betriebsanleitung steht kurz und handlungsorientiert im README.
-- Das README beschreibt neues und bestehendes Repository, neuen Chat, manuellen Modus und Watcher-Modus vollständig.
-- Die vollständige CLI-Bedienung steht in den argparse-Help-Screens.
-- Die Produktspezifikation beschreibt verbindliches Verhalten und die Verantwortungsgrenzen.
-- Die versionierte Root-Datei `CHAT_INSTRUCTIONS.md` beschreibt den vollständigen Vertrag für einen externen Entwicklungs-Chat.
-- Ein neuer Chat erhält die frisch generierten `CHAT_INSTRUCTIONS.md` und `environment.json` im aktuellen Result Bundle. Lokale Pfade dienen nur passenden Zielrechner-Beispielen, nie der Bindung; maßgeblich bleibt `context.json`.
-- Nicht implementierte Funktionen werden weder im README noch im Help-Screen oder in `CHAT_INSTRUCTIONS.md` als verfügbar dargestellt.
+Die englische [README](../../../README.md) ist die vollständige, vor der Installation
+lesbare Anleitung. Die installierte englische Hilfe bleibt eigenständig und offline
+vollständig. Änderungen an Bedienung, Optionen oder Vorgaben aktualisieren beide
+Oberflächen im selben Änderungssatz. Maßgeblich für die Syntax sind die ausgelieferten
+Parser, für Verhalten und Ausgabe die aktuellen Verträge. Unter `docs/development`
+liegen die Entwicklungsvorgaben und technischen Nachweise.
 
-Die standardisierten Chat-Statuszeilen aus `CHAT_INSTRUCTIONS.md` sind eine bewusst maschinenlesbare UI-Grenze und dürfen im Unterschied zu sonstigen Human-Texten exakt getestet werden.
+- Installation mit signierter APT-Quelle und geprüftem Schlüsselfingerabdruck,
+  DEB, Wheel und Core-PYZ trennt System- und Benutzerinstallation, Update und
+  Entfernung sowie Installation und expliziten Start des Watchers.
+- Quickstart für bestehende Repositorys und ein nachvollziehbares Tutorial für
+  ein neues Repository führen von der Registrierung über State, Task, Prüfung
+  und manuelles Execute bis zum auswertbaren Result. Der Ablauf erklärt den
+  nächsten Schritt bei Erfolg, Fehler, Versionswechsel und neuem Chat.
+- Ein verlinkter Index und eine nach Aufgaben geordnete Referenz erklären beide
+  Programme, Gruppen, Unterbefehle, Aliase, Hilfethemen, Positionsargumente und
+  jede öffentliche Option. Sie benennen Pflichtwerte, Standardwerte, Einheiten,
+  Grenzen, Alternativen, Wiederholbarkeit, Nebenwirkungen und Beispiele, soweit
+  anwendbar. Gemeinsame Optionen dürfen einmal mit eindeutigem Geltungsbereich
+  erklärt werden. Interne Schalter sind kein öffentliches Bedienangebot.
+- Ereignisse und Polling, TUI, Maschinenformate, Exitcodes, Wiederaufnahme,
+  Ressourcenfreigaben, der veraltete ScriptBundle-Runner und die beiden
+  eigenständigen Handoff-Helfer sind Bestandteil der Anleitung.
+- Der Abgleich mit den Parsern prüft die Abdeckung der öffentlichen Schnittstelle.
+  Funktionale Beispiele prüfen echte Operationen mit isoliertem Zustand. Wortlaut,
+  Farben und Layout sind keine Nachweise für fachliches Verhalten.
+- Die Vorlage `docs/development/templates/CHAT_INSTRUCTIONS.md` erzeugt mit
+  `environment.json` die Anleitung für den externen Chat im State oder Result.
+  Für einen neuen Chat genügt ein frischer State. Nur das Result belegt den
+  Ausführungsversuch. Bindungsdaten stammen aus `context.json`, nicht aus
+  Beispielpfaden. Nicht implementierte Funktionen werden nicht als verfügbar
+  beschrieben.
+
+Die standardisierten Chat-Statuszeilen werden durch `tools/chat_output.py` erzeugt.
+Ihr maschinenlesbarer Vertrag darf im Unterschied zu sonstigen Human-Texten exakt
+getestet werden.
 
 ## 5. Öffentliche CLI
 
-Geplante additive Kommandos `inspect` und `validate`: Abschnitt 36.4; noch nicht implementiert.
-
 ### 5.1 Sicherer Mehr-Repository-Pfad und lokale Konfiguration
 
-```bash
-patchharbor configure exchange-directory VERZEICHNIS
-patchharbor configure show
-patchharbor register [REPOSITORY]
-patchharbor register --new-id [REPOSITORY]
-patchharbor registry list
-patchharbor unregister [REPOSITORY_OR_REPO_ID]
-patchharbor context [REPOSITORY]
-patchharbor bundle [REPOSITORY]
-patchharbor execute [TASK_ZIP]
-patchharbor execute --dry-run [TASK_ZIP]
-```
+Die Befehlsreferenz der README und die Parserhilfe
+beschreiben die vollständige Syntax. `patchharbor --help` zeigt Gruppen und
+Befehle, `patchharbor help [TOPIC]` die Anleitungen. Beide Programme unterstützen
+`-h`/`--help`, `--plain` und `--no-color`. Core akzeptiert zusätzlich `-v`/`--verbose`
+und am Haupteinstieg `--version`. Es gibt keine abgekürzten langen Optionsnamen.
 
-Die Optionen sind pro Befehl verbindlich begrenzt:
+| Aufgabe | Befehle und Grenzen |
+| --- | --- |
+| Registrierung | `register [REPOSITORY]` mit optionalem `--new-id`, `registry list`, `unregister REPOSITORY_OR_REPO_ID`, `context [REPOSITORY]`. Keine gekürzten IDs als Selektor. |
+| Lokale Einstellungen | `configure exchange-directory DIRECTORY`, `configure show`, `configure bundle-suffix` und `configure archive-dir`. Für die letzten beiden ist jeweils der Wert oder `--clear` erforderlich. |
+| Referenz | `bundle [REPOSITORY]` erzeugt State. `runtime export --output-dir DIRECTORY` exportiert die eigene Core-PYZ. |
+| Vorbereitung | `pack CONTENT_DIRECTORY` benötigt `--reference-bundle`, `--entrypoint` und genau eines von `--output` und `--output-dir`. `--mode` ist pro unterschiedlichem Pfad wiederholbar. |
+| Prüfung | `inspect TASK_ZIP` und `validate TASK_ZIP` prüfen ohne Ausführung. Nur Validate erlaubt zusätzlich entweder `--repository` oder `--reference-bundle`. |
+| Ausführung | `execute [TASK_ZIP]` mit optionalem `--dry-run`, `--timeout` und `--output-dir`. Der veraltete Alias `apply` verwendet denselben Pfad. |
+| Beobachtung | `monitor` mit Filtern, Ansicht, Intervall und Abfragelimit. JSON verlangt `--once`. |
+| Watcher | `patchharbor-watcher` für Ereignisse, `patchharbor-watcher poll` und `patchharbor watcher poll` für periodische Prüfung. |
+| Eigenständige Skripte | `fs run [PATH]` bleibt deprecated, siehe 5.3. |
 
-| Befehl | Unterstützte zusätzliche Optionen |
-|---|---|
-| `patchharbor configure exchange-directory` | keine fachliche Zusatzoption |
-| `patchharbor configure show` | keine fachliche Zusatzoption |
-| `patchharbor configure bundle-suffix` | `--clear` statt Suffix |
-| `patchharbor configure archive-dir` | `--clear` statt Name |
-| `patchharbor register` | `--new-id` |
-| `patchharbor registry list` | `--json` |
-| `patchharbor unregister` | keine fachliche Zusatzoption |
-| `patchharbor context` | `--json` |
-| `patchharbor bundle` | `--json`, `--output-dir VERZEICHNIS` |
-| `patchharbor execute` | `--dry-run`, `--timeout SEKUNDEN`, `--plain`, `--no-color`, `--json`, `--output-dir VERZEICHNIS` |
+Für Bundle, Pack, Inspect, Validate und manuelles Execute gilt der
+[auf einen Aufruf beschränkte Schalter `--force`](../bundle-size-limits.md).
+Er ändert weder Vertrauen noch Bindung, Replay, Dateipfade oder Sperren.
 
 Für `patchharbor execute` beträgt der Standard-Timeout 10.800 Sekunden (drei Stunden).
 
 Ist `TASK_ZIP` angegeben, wird ausschließlich diese Datei verarbeitet. Das Paket bestimmt über seine vollständige `repo_id` das registrierte Ziel-Repository; das aktuelle Arbeitsverzeichnis schränkt diesen expliziten Auftrag nicht ein. Ist `TASK_ZIP` nicht angegeben, löst ein manueller Aufruf zuerst das aktuelle Arbeitsverzeichnis einschließlich Unterverzeichnissen zu genau einer registrierten Repository-Instanz auf. Danach betrachtet PatchHarbor im konfigurierten Exchange-Ordner ausschließlich Pakete für diese `repo_id`, filtert vollständige State-Bindung und Replay-Eignung und wählt nach Abschnitt 16.2 den höchsten `mtime_ns` mit deterministischem Dateinamen-Tie-Breaker. Ist das aktuelle Repository nicht eindeutig registriert, gibt es keinen repositoryübergreifenden Fallback. Ein bewusster manueller Aufruf darf einen weiterhin exakt gebundenen fehlgeschlagenen Patch erneut versuchen. Der Watcher verwendet einen internen automatischen Ursprung, bleibt repositoryübergreifend und wiederholt fehlgeschlagene Identitäten nicht. Ein öffentlicher Schalter `--retry-failed` ist nicht erforderlich.
 
-Ohne `--output-dir` veröffentlicht `bundle` sein Result Bundle im Exchange-Ordner. Dasselbe gilt für den Result-Bundle-Versuch von `execute`. Ein explizites `--output-dir` überschreibt nur das Ausgabeziel, nicht die Paketauswahl.
+Ohne `--output-dir` veröffentlicht `bundle` sein State Bundle im Exchange-Ordner. Dasselbe gilt für den Result-Bundle-Versuch von `execute`. Ein explizites `--output-dir` überschreibt nur das Ausgabeziel, nicht die Paketauswahl.
 
 Der separate Watcher besitzt ab 1.1.1 keinen eigenen Eingangsordnerparameter und keine eigene `--configure`-Option. Seine öffentlichen Betriebsaufrufe lauten:
 
 ```bash
 patchharbor-watcher
 patchharbor-watcher --install-systemd-user-unit
+patchharbor-watcher poll [--interval SECONDS]
 ```
 
-Er bezieht die Exchange-Verzeichnisse über Core ausschließlich aus den lokalen
+`poll` prüft sofort und wartet nach jeder abgeschlossenen Prüfung standardmäßig vier Sekunden. `-i`, `--interval` und `--poll-interval` nehmen positive endliche Sekundenwerte an. Die Unit-Installation ist ein eigener Vorgang für den Ereignismodus.
+
+Der Watcher bezieht die Exchange-Verzeichnisse über Core ausschließlich aus den lokalen
 `.patchharbor/config.json` der registrierten Repositorys; kein globales Config-Lesen.
 
 `--json` und eine interaktive Terminaldarstellung schließen sich aus. Im JSON-Modus werden weder TUI-Sequenzen noch Farbcodes auf stdout ausgegeben. Nicht für einen Befehl aufgeführte Optionen werden von argparse abgelehnt.
@@ -675,7 +702,16 @@ Alle Befehle unterstützen die üblichen argparse-Hilfen wie `--help`.
 
 ### 5.2 Gemeinsamer JSON-Ausgabevertrag
 
-Die Befehle `registry list --json`, `context --json`, `bundle --json` und `execute --json` verwenden einen gemeinsamen versionierten Abschlussvertrag.
+Die folgenden Befehle verwenden einen gemeinsamen, pro Befehl versionierten
+Abschlussvertrag. Die eigenständige Beobachtung `monitor --once --json`
+liefert dagegen ein Dokument `patchharbor-monitor` mit `format_version: 2`.
+
+| `command` | `output_version` |
+| --- | --- |
+| `registry.list`, `context`, `runtime.export` | 1 |
+| `bundle` | 2 |
+| `execute` (auch über `apply`) | 3 |
+| `pack`, `inspect`, `validate` | 4 |
 
 Nach erfolgreicher CLI-Argumentanalyse gilt:
 
@@ -687,14 +723,14 @@ Nach erfolgreicher CLI-Argumentanalyse gilt:
 - Zeitstempel sind UTC-Zeitstempel nach RFC 3339 mit `Z`,
 - Pfade sind physisch kanonisierte absolute Pfadstrings,
 - nicht endliche Zahlenwerte kommen nicht vor,
-- JSON-Ausgabeformat 1 enthält nur die nachfolgend festgelegten Felder; Erweiterungen erfordern eine höhere `output_version`.
+- jedes Ausgabeformat enthält nur die für den Befehl festgelegten Felder; Erweiterungen erfordern eine höhere `output_version`.
 
 Jedes Abschlussobjekt besitzt exakt diese Top-Level-Felder:
 
 | Feld | Typ | Bedeutung |
 |---|---|---|
-| `output_version` | Integer | Exakt `1`. |
-| `command` | String | `registry.list`, `context`, `bundle` oder `execute`. |
+| `output_version` | Integer | Version für diesen Befehl gemäß Tabelle. |
+| `command` | String | Kanonischer Befehlsname gemäß Tabelle. |
 | `success` | Boolean | `true` genau dann, wenn der Prozess-Exit-Code `0` ist. |
 | `result` | Objekt oder `null` | Befehlsspezifisches Ergebnis, soweit vorhanden. |
 | `error` | Objekt oder `null` | Strukturierter PatchHarbor-Tool-Fehler, soweit vorhanden. |
@@ -773,15 +809,15 @@ Das erfolgreiche `result`-Objekt besitzt exakt:
 - `base_commit`,
 - `state_fingerprint`,
 - `fingerprint_algorithm`,
-- `result_bundle_status`,
-- `result_bundle_path`,
+- `state_bundle_status`,
+- `state_bundle_path`,
 - `emergency_diagnostics_path`.
 
-`result_bundle_status` ist bei einem erfolgreichen manuellen Bundle exakt `created`; `emergency_diagnostics_path` ist dann `null`.
+`state_bundle_status` ist bei einem erfolgreichen manuellen Bundle exakt `created`; `emergency_diagnostics_path` ist dann `null`.
 
 ```json
 {
-  "output_version": 1,
+  "output_version": 2,
   "command": "bundle",
   "success": true,
   "result": {
@@ -791,8 +827,8 @@ Das erfolgreiche `result`-Objekt besitzt exakt:
     "base_commit": "f4e9c2a7b8c9d01234567890abcdef1234567890",
     "state_fingerprint": "a1b2c3d4e5f67890",
     "fingerprint_algorithm": "patchharbor-state-v1",
-    "result_bundle_status": "created",
-    "result_bundle_path": "/home/user/Downloads/patchharbor_Result_Bundle_093000_0825_b592be.zip",
+    "state_bundle_status": "created",
+    "state_bundle_path": "/home/user/Downloads/patchharbor_State_Bundle_093000_0825_b592be.zip",
     "emergency_diagnostics_path": null
   },
   "error": null,
@@ -809,7 +845,12 @@ Das erfolgreiche oder fachlich fehlgeschlagene `result`-Objekt besitzt exakt:
 - `repo_id`,
 - `repository_path`,
 - `primary_result`,
-- `result_bundle`.
+- `result_bundle`,
+- `attempt_persistence`.
+
+`attempt_persistence` enthält `status` (`not_attempted`, `recorded` oder
+`failed`) und `error`. Der Abschluss des Replay-Eintrags ist vom
+Entrypoint-Exit und von der Veröffentlichung des Result getrennt.
 
 `repo_id` und `repository_path` sind `null`, solange kein Repository sicher aufgelöst wurde.
 
@@ -833,7 +874,7 @@ Zulässige Bundle-Statuswerte sind `created`, `failed` und `not_attempted`. `not
 
 ```json
 {
-  "output_version": 1,
+  "output_version": 3,
   "command": "execute",
   "success": false,
   "result": {
@@ -854,7 +895,8 @@ Zulässige Bundle-Statuswerte sind `created`, `failed` und `not_attempted`. `not
       "status": "created",
       "path": "/home/user/Downloads/patchharbor_Result_Bundle_093000_0825_b592be.zip",
       "emergency_diagnostics_path": null
-    }
+    },
+    "attempt_persistence": {"status": "recorded", "error": null}
   },
   "error": null,
   "process_exit_code": 7
@@ -863,7 +905,7 @@ Zulässige Bundle-Statuswerte sind `created`, `failed` und `not_attempted`. `not
 
 ### 5.3 Fortgeführter manueller Runner
 
-Der vorhandene öffentliche Hauptaufruf bleibt:
+Der eigenständige, als deprecated gekennzeichnete Aufruf bleibt erhalten.
 
 ```bash
 patchharbor fs run [PFAD]
@@ -3129,7 +3171,7 @@ Mindestens zusätzlich zu prüfen sind:
 - `PATCH BEREIT` erscheint erst, wenn genau ein herunterladbares Patch-Paket tatsächlich erzeugt wurde,
 - vor lokaler Ausführung werden geplante Tests nicht fälschlich als erfolgreich dargestellt,
 - zurückgegebene `logs/run.json` und `logs/execution.log` werden für Erfolg oder Reparatur ausgewertet,
-- README deckt neues und bestehendes Repository, neuen Chat, manuellen Betrieb und Watcher-Betrieb ab.
+- README und installierte Hilfe erfüllen § 4.4 für alle öffentlichen Befehle, Optionen und Betriebsarten.
 
 ### 22.5 Release-Audit
 
@@ -3796,7 +3838,7 @@ Die drei möglichen Prüfbereiche lauten:
 | `scope` | Aussage bei Erfolg | Bewusst keine Aussage über |
 |---|---|---|
 | `package` | Paket ist nach dem statischen Patch-Vertrag gültig; `binding_matches` ist `null`. | Vorhandensein oder Zustand des Zielrepositorys. |
-| `reference` | Zusätzlich stimmen alle Bindungswerte mit einem geprüften Result-Bundle überein; `binding_matches` ist `true`. | Aktuellen Zustand des ursprünglichen Rechners oder dessen lokale Registry. |
+| `reference` | Zusätzlich stimmen alle Bindungswerte mit einem geprüften State- oder Result-Bundle überein; `binding_matches` ist `true`. | Aktuellen Zustand des ursprünglichen Rechners oder dessen lokale Registry. |
 | `repository` | Zusätzlich stimmt die Bindung mit der konkret geprüften registrierten Repository-Instanz überein; `binding_matches` ist `true`. | Fortbestehen dieses Zustands, Skripterfolg oder CI-Freigabe. |
 
 In allen Bereichen bleiben Skriptausführung, Tests und CI ungeprüft. Der Ergebnisvertrag muss zusätzlich zwischen **Integrität**, **Bindungsabgleich** und **Authentizität** unterscheiden. Ein positiver Bindungsabgleich ist kein Nachweis der Vertrauenswürdigkeit des Pakets. Eine gültige Referenz ohne Runtime oder mit `runtime.status=unavailable` darf für den Bindungsabgleich verwendet werden; das Fehlen des optionalen Werkzeugs macht ihre Repositorydaten nicht ungültig. Eine vorhandene, aber deklarationswidrige Runtime macht dagegen das behauptete vollständige Result-Inventar ungültig; ein solcher vollständiger nativer Validierungsauftrag scheitert. Der getrennte Fallback gemäß 40.3 darf bei einem ausschließlich auf die Runtime begrenzten Defekt gesondert geprüfte Repository-Referenzdaten verwenden, ohne vollständige Result-Integrität zu behaupten. Die lesende Validierung ist außerdem kein Replay-/Retry-Freigabeschein. Nicht vorgenommene Prüfungen werden als solche ausgewiesen, niemals als erfolgreich.
@@ -3805,23 +3847,16 @@ Falsche API-Argumenttypen beziehungsweise widersprüchliche Parameter führen en
 
 ### 36.4 CLI-Vertrag
 
-```bash
-patchharbor inspect TASK_ZIP
-patchharbor inspect TASK_ZIP --json
-
-patchharbor validate TASK_ZIP
-patchharbor validate TASK_ZIP --repository REPOSITORY
-patchharbor validate TASK_ZIP --reference-bundle RESULT_ZIP
-patchharbor validate TASK_ZIP --reference-bundle RESULT_ZIP --json
-```
-
-Beide Kommandos unterstützen `--help`, `--json`, `--verbose`/`-v` und `--no-color`. Die Standarddarstellung bleibt kompakt; bestehende Aktivitätspunkte erscheinen frühestens alle 0,8 Sekunden und ohne Carriage Return. Vollständige technische Kennungen bleiben in API und JSON erhalten.
-
-Die neuen JSON-Kommandos verwenden ein ausdrücklich versioniertes Schema mit `output_version: 2`, `command: "inspect"` beziehungsweise `"validate"` und den bestehenden Hüllenfeldern `success`, `result`, `error`, `process_exit_code`. Die neuen Ergebnisfelder werden vollständig dokumentiert. Die bisherigen Kommandos und ihre Ausgabeversion 1 bleiben unverändert.
+`inspect TASK_ZIP` und `validate TASK_ZIP` sind implementiert. Die Optionen
+und Ausgaben folgen § 5 und dem [aktuellen Paketvertrag](CURRENT_PACKAGE_CONTRACT.md).
+Validate prüft optional eine lokale Instanz (`--repository`) oder eine vollständige
+State-/Result-Referenz (`--reference-bundle`). Im JSON-Format 4 unterscheiden
+`scope`, `binding_matches` und `not_checked` den Prüfauftrag von der Ausführung.
+Vollständige Kennungen bleiben in API und JSON erhalten.
 
 Nach gültiger Argumentanalyse enthält stdout im JSON-Modus genau ein Abschlussobjekt. Fortschrittsmeldungen erscheinen nicht darin. Die CLI nutzt das zentrale Exitcode-Mapping: insbesondere 2 für Benutzung, 4 für unsichere/unlesbare Eingaben, 8 für Repositoryfehler, 9 für Bindungsabweichungen und 10 für ungültige sichere Patch-Manifeste. Weitere bereits definierte fachliche Fehler behalten ihre Codes, darunter 3 für einen fehlenden gültigen Skriptmarker, 12 für ein belegtes Repository und 13 für einen nicht unterstützten Repositoryzustand. Eine unlesbare, inkonsistente oder nicht unterstützte Result-Referenz ist ein Eingabefehler (4), kein fehlgeschlagener Result-Schreibauftrag (11). Ein lesbares Nicht-Patch-ZIP wird nach dem bestehenden Paketvertrag abgelehnt. Erfolg ergibt 0.
 
-Ein unbekannter Fingerprint-Algorithmus darf nicht durch bloße Stringgleichheit als geprüft gelten. Die vorhandene Unterscheidung zwischen ungültigem Manifest, nicht unterstütztem Zustand und tatsächlicher Bindungsabweichung bleibt maßgeblich. CLI-Parserfehler vor dem eigentlichen Auftrag behalten den vorhandenen Benutzungsvertrag; JSON-Format 2 wird nicht rückwirkend für sämtliche argparse-Fehler anderer Kommandos vorgeschrieben.
+Ein unbekannter Fingerprint-Algorithmus darf nicht durch bloße Stringgleichheit als geprüft gelten. Die vorhandene Unterscheidung zwischen ungültigem Manifest, nicht unterstütztem Zustand und tatsächlicher Bindungsabweichung bleibt maßgeblich. CLI-Parserfehler vor dem eigentlichen Auftrag behalten den vorhandenen Benutzungsvertrag; vor erfolgreicher Argumentanalyse ist kein JSON-Abschluss zugesichert.
 
 ## 37. Sicherheitsgrenzen und Bedeutung der Validierung
 

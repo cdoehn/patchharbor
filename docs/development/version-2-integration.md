@@ -1,6 +1,6 @@
 # Integration mit PatchHarbor 2.0
 
-Version 2 verwendet Task-Bundles (Format 3), Execute-Berichte (JSON-Version 2)
+Version 2 verwendet Task-Bundles (Format 3), Execute-Berichte (JSON-Version 3)
 sowie State- und Result-Bundles (Snapshotformat 5). Ein bisheriges Result wird nicht durch Umbenennen
 zu einem gültigen neuen Result. Die Installation oder der Import aktualisiert
 keine andere Anwendung, keinen laufenden Watcher und keine gespeicherten Pins.
@@ -29,8 +29,8 @@ Die Core-PYZ benötigt keinen Watcher, keine Paketinstallation und keinen Downlo
 
 Eine erfolgreiche Diagnoseausführung muss keinen Commit erzeugen. Das nächste
 Task-Bundle bindet an das tatsächlich zurückgelieferte Result, auch nach einem
-fehlgeschlagenen Entrypoint mit erhaltenen Änderungen. Primärer Prozessausgang
-und Result-Publikation sind getrennte Ergebnisse. Ein fehlgeschlagenes oder
+fehlgeschlagenen Entrypoint mit erhaltenen Änderungen. Primärer Prozessausgang,
+Result-Publikation und Replay-Abschluss sind getrennte Ergebnisse. Ein fehlgeschlagenes oder
 unvollständiges Result ist kein bestätigter Übergabestand.
 
 Integrationen müssen ihre Aufrufer, erwarteten Format-/Capability-Versionen und
@@ -48,7 +48,7 @@ Dienstargumente prüfen. Erst dann den gewünschten Event- oder Pollingbetrieb
 wieder aufnehmen. Keine alte Runtime oder Vorlage während eines laufenden
 Auftrags austauschen.
 
-`patchharbor watcher poll` scannt standardmäßig alle vier Sekunden;
+`patchharbor watcher poll` wartet nach jedem Durchlauf standardmäßig vier Sekunden.
 `patchharbor watcher poll --interval 2.5` wählt ausdrücklich das Intervall.
 Das benötigt keine inotify-Ereignisse und eignet sich für entsprechende
 CIFS-Mounts. Publikations- und Sperrprüfungen bleiben erforderlich. Eine

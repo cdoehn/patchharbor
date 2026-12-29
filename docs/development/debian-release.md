@@ -1,8 +1,8 @@
 # Debian and APT release engineering
 
-User-facing installation and update instructions live in
-`patchharbor help installation`; manpages and completion are generated from the
-installed wheel's parsers and help topics. No separate CLI manual is maintained.
+The [installation guide](../../README.md#installation) covers first use and
+updates before the CLI is available. Keep it aligned with `patchharbor help
+installation`. The wheel's parsers and help topics supply manpages and completion.
 
 ## Build and installed acceptance
 

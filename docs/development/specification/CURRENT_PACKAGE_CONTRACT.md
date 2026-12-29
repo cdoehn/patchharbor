@@ -35,7 +35,7 @@ Bloße Dateityperkennung ist kein Validierungs- oder Ausführungsnachweis.
 | Runtime-Metadaten | Format 3; `task_formats: [3]`, `state_formats: [5]`, `result_formats: [5]` |
 | Pack / Inspect / Validate JSON | Ausgabeversion 4 |
 | Bundle JSON | Ausgabeversion 2, `state_bundle_path` und `state_bundle_status` |
-| Execute JSON | Ausgabeversion 2 |
+| Execute JSON | Ausgabeversion 3, getrennte Ergebnisse für Entrypoint, Result und `attempt_persistence` |
 | Replay-Ablage | Schema 5; keine Leser für Schema 1–4 |
 | Core-PYZ | Ein aktuelles Profil mit Python-Untergrenze 3.10 und beiden Pflichthelfern |
 
@@ -81,6 +81,13 @@ dem tatsächlichen Repository erzeugt: `patchharbor bundle REPOSITORY`. Alte
 Resultdateien werden dafür nicht konvertiert. Eine erforderliche frische
 Entwicklungsumgebung wird ausdrücklich initialisiert; Replay-Nachweise werden
 nicht automatisch gelöscht.
+
+## Bedienung und Dokumentation
+
+[§§ 4.4 und 5 der Spezifikation](SPECIFICATION.md#44-dokumentation-und-chat-initialisierung)
+gelten für die vollständige englische README und die installierte Hilfe.
+CLI-Änderungen umfassen beide Oberflächen. Frühere Pläne, die die Referenz
+auf die installierte CLI beschränkten, sind historische Entwicklungsnachweise.
 
 ## Erhaltene Oberflächen und Bezeichnungen
 
