@@ -1,6 +1,7 @@
 """Help must preserve the executable grammar and remain a read-only operation."""
 import argparse
 import io
+import re
 
 import pytest
 
@@ -141,6 +142,47 @@ def command_routes(parser, route=()):
         if isinstance(action, argparse._SubParsersAction):
             for name, child in action.choices.items():
                 yield from command_routes(child, (*route, name))
+
+
+def test_readme_covers_public_command_signatures():
+    """Compare interface tokens independently of descriptive text or examples."""
+    from patchharbor_watcher.cli import _build_parser as watcher_parser
+    from tests.platform_support import PROJECT_ROOT
+
+    readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+    sections = dict(re.findall(
+        r"(?ms)^#{1,6} +`(patchharbor(?:-watcher)?(?: [\w-]+)*)`[ \t]*\n(.*?)(?=^#{1,6} |\Z)",
+        readme,
+    ))
+    common_options = sections["patchharbor"]
+
+    def public_actions(parser):
+        return [action for action in parser._actions
+                if action.help != argparse.SUPPRESS and not isinstance(action, argparse._SubParsersAction)]
+
+    for root in (_build_parser(), watcher_parser()):
+        routes = list(command_routes(root))
+        flags = {
+            route: {flag for action in public_actions(parser) for flag in action.option_strings}
+            for route, parser in routes
+        }
+        shared = set.intersection(*flags.values())
+        for flag in shared:
+            assert f"`{flag}`" in common_options, (root.prog, flag)
+        for route, parser in routes:
+            name = " ".join((root.prog, *route))
+            section = sections.pop(name)
+            signature = re.search(r"`([^`]+)`", section).group(1)
+            assert signature == name or signature.startswith(name + " "), name
+            documented = set(re.findall(r"(?<![\w-])--?[\w-]+", signature))
+            assert documented - shared == flags[route] - shared, name
+            for action in public_actions(parser):
+                if not action.option_strings:
+                    value = action.metavar or action.dest.upper()
+                    assert re.search(rf"\b{re.escape(value)}\b", signature), (name, value)
+                for choice in action.choices or ():
+                    assert f"`{choice}`" in section, (name, choice)
+    assert not sections, f"Unknown commands: {sorted(sections)}"
 
 
 def test_every_public_command_and_alias_is_reachable_without_running_it(monkeypatch):

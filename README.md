@@ -536,7 +536,7 @@ Common display options are listed [once for both programs](#cmd-core).
 <a id="cmd-core"></a>
 #### `patchharbor`
 
-**Usage** `patchharbor [OPTIONS] COMMAND ...`
+**Usage** `patchharbor [OPTIONS] COMMAND ... | patchharbor --version`
 
 Start with `patchharbor --help`. Groups require a subcommand. Use the exact
 option name, as abbreviated long options are rejected. Common options can go
