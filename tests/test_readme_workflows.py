@@ -9,7 +9,7 @@ import pytest
 
 from patchharbor import api
 from patchharbor.user_paths import registration_user_paths
-from tests.platform_support import run_cli
+from tests.platform_support import native_script, run_cli
 from tests.registration_support import (
     create_repository, git, local_exclude_path, set_isolated_user_environment,
 )
@@ -176,3 +176,55 @@ def test_git_clone_needs_fresh_identity_and_exchange_setup(repository, tmp_path)
     assert api.configuration(clone).bundle_suffix == ""
     assert run_cli(clone, "configure", "exchange-directory", str(tmp_path / "clone-exchange")).returncode == 0
     assert api.configuration(repository).bundle_suffix == ".not-inherited"
+
+
+def test_first_task_dry_run_then_execute_and_continue_from_result(repository, tmp_path):
+    """The tutorial's ZIP stays outside Exchange until the user chooses to run it."""
+    def cli(*args):
+        process = run_cli(repository, *map(str, args))
+        assert process.returncode == 0, (args, process.stderr, process.stdout)
+        return process.stdout
+
+    def result(*args):
+        return json.loads(cli(*args, "--json"))["result"]
+
+    cli("register")
+    cli("configure", "exchange-directory", tmp_path / "exchange")
+    initial = result("context")
+    state = result("bundle")["state_bundle_path"]
+    contents = tmp_path / "contents"
+    contents.mkdir()
+    greeting = b"Hello from PatchHarbor\n"
+    (contents / "tracked.txt").write_bytes(greeting)
+    script = native_script(
+        "grep -Fx 'Hello from PatchHarbor' tracked.txt",
+        "if ((Get-Content tracked.txt) -ne 'Hello from PatchHarbor') { exit 1 }\n"
+        "Write-Output 'Hello from PatchHarbor'",
+    )
+    (contents / "run.sh").write_bytes(script.encode())
+    task = tmp_path / "greeting.zip"
+    cli("pack", contents, "--reference-bundle", state, "--entrypoint", "run.sh",
+        "--mode", "run.sh=0755", "--output", task)
+    assert result("inspect", task)["entrypoint"] == "run.sh"
+    for selector, target in (("--reference-bundle", state), ("--repository", ".")):
+        assert result("validate", task, selector, target)["binding_matches"] is True
+
+    preview = result("execute", "--dry-run", task)
+    assert not preview["primary_result"]["entrypoint_started"]
+    assert result("context") == initial
+    actual = result("execute", task)
+    assert actual["primary_result"]["entrypoint_exit_code"] == 0
+    assert (repository / "tracked.txt").read_bytes() == greeting
+    assert result("context")["base_commit"] == initial["base_commit"]
+    receipt = actual["result_bundle"]["path"]
+    assert receipt != preview["result_bundle"]["path"]
+    with zipfile.ZipFile(receipt) as archive:
+        run = json.loads(archive.read("logs/run.json"))
+        assert run["run_id"] == actual["run_id"] and not run["dry_run"]
+        assert greeting.strip() in archive.read("logs/execution.log")
+    follow_up = tmp_path / "second.zip"
+    cli("pack", contents, "--reference-bundle", receipt, "--entrypoint", "run.sh",
+        "--output", follow_up)
+    assert result("validate", follow_up, "--repository", ".")["binding_matches"] is True
+    cli("unregister", repository)
+    assert result("registry", "list")["repositories"] == []

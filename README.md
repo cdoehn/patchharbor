@@ -194,14 +194,151 @@ and the watcher's launch path before restarting it.
 must match the running product version and current formats exactly. Packages
 are never migrated. A Debian revision alone does not change the product version.
 
-The installed CLI is the complete, English operator manual:
+## Quickstart
 
-```sh
-patchharbor --help
-patchharbor help workflow
-patchharbor help installation
-patchharbor COMMAND --help
+Already have a Git checkout with at least one commit? From that checkout, choose
+an **Exchange** directory outside all registered repositories. This is the folder
+for snapshots, approved Tasks and Results. The setup commands are local to this
+checkout. If it is already configured, start with `patchharbor configure show`.
+
+```bash
+patchharbor --version
+patchharbor register
+patchharbor configure exchange-directory "$HOME/PatchHarbor-Exchange"
+patchharbor configure show
+patchharbor bundle
 ```
+
+1. **Send the State.** Open the returned ZIP privately and check what you are
+   about to share. It includes staged and unstaged changes and non-ignored
+   untracked files. Give it to the assistant with a concrete request such as
+   “Read CHAT_INSTRUCTIONS.md, fix the failing parser test and return one Task
+   Bundle. Run the tests locally through the entrypoint. Do not push.”
+2. **Review the Task.** Keep it outside the watched directory while you inspect
+   the proposed script and files. Verify its full hash against the one you
+   received through a trusted channel. Choose manual execution or a watcher.
+3. **Run it manually** with the actual path in place of `task.zip`. Proceed
+   only if the previous step succeeded and you trust the changes.
+
+```bash
+patchharbor inspect "$HOME/Downloads/task.zip"
+patchharbor validate "$HOME/Downloads/task.zip" --repository .
+patchharbor execute --dry-run "$HOME/Downloads/task.zip"
+patchharbor execute "$HOME/Downloads/task.zip"
+```
+
+4. **Return the Result from the real run.** A dry run may also produce a ZIP.
+   Check the run ID and `dry_run` in `logs/run.json`. Send the actual Result
+   back, including failures, so that the next Task uses the files that now exist.
+
+For automatic operation, publish only the reviewed, complete Task to the Exchange
+and let the watcher run it once. Do not manually execute
+it in parallel. For a new chat or a lost workspace, run `patchharbor bundle`
+again. A new State captures today's files without recreating a lost run log.
+
+## Tutorial
+
+**Change a greeting and verify what ran.** This self-contained example uses
+Bash, Git, Python 3 and a full installation. You play both sides of the
+exchange. Keep the same terminal for all four steps. Each run gets a new
+temporary project. Leave the watcher stopped during this exercise.
+
+### 1. Capture a clean starting point
+
+```bash
+demo=$(mktemp -d)
+mkdir "$demo/contents"
+git init -q "$demo/project"
+cd "$demo/project"
+printf 'Hello\n' > greeting.txt
+git add greeting.txt
+git -c user.name="Demo" -c user.email=demo@example.invalid commit -qm "Initial greeting"
+
+patchharbor register
+patchharbor configure exchange-directory "$demo/exchange"
+patchharbor context --json
+patchharbor bundle --json > "$demo/state.json"
+state=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["state_bundle_path"])' < "$demo/state.json")
+printf 'State: %s\n' "$state"
+```
+
+The context should report `dirty: false`. Keep the JSON and Task contents
+outside the checkout. Creating them inside it would change the very state the
+Task needs to match.
+
+### 2. Prepare the replacement and its check
+
+The assistant normally performs this step in its own workspace using the
+State ZIP. Here the payload replaces a tracked file. The entrypoint checks
+the installed file in the target checkout.
+
+```bash
+printf 'Hello from PatchHarbor\n' > "$demo/contents/greeting.txt"
+cat > "$demo/contents/run.sh" <<'SCRIPT'
+#!/usr/bin/env bash
+# PATCHHARBOR
+set -eu
+grep -Fx 'Hello from PatchHarbor' greeting.txt
+SCRIPT
+
+task="$demo/greeting.zip"
+patchharbor pack "$demo/contents" --reference-bundle "$state" \
+  --entrypoint run.sh --mode run.sh=0755 --output "$task"
+patchharbor inspect "$task" --json
+patchharbor validate "$task" --reference-bundle "$state"
+```
+
+Look for `run.sh` as the entrypoint and `greeting.txt` as a payload. The reference
+check establishes that the proposal is for the State you supplied. The ZIP is
+still outside the Exchange.
+
+### 3. Check the live target and run the Task
+
+```bash
+patchharbor validate "$task" --repository .
+patchharbor execute --dry-run "$task"
+git diff --exit-code -- greeting.txt
+```
+
+The dry run leaves the greeting untouched. The diff should be empty. If a
+check fails, stop and diagnose the mismatch with `patchharbor help troubleshooting`. Otherwise run
+
+```bash
+patchharbor execute "$task" --json > "$demo/execution.json"
+git diff -- greeting.txt
+```
+
+The diff now replaces `Hello` with `Hello from PatchHarbor`. The script only
+checked the new contents, so the change remains available to review in Git.
+
+### 4. Read the actual Result
+
+```bash
+python3 - "$demo/execution.json" <<'PY'
+import json, sys, zipfile
+from pathlib import Path
+
+report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+result = report["result"]
+print("Exit:", report["process_exit_code"], "Primary:", result["primary_result"])
+print("Result:", result["result_bundle"], "Replay:", result["attempt_persistence"])
+path = result["result_bundle"]["path"]
+if path:
+    with zipfile.ZipFile(path) as archive:
+        run = json.loads(archive.read("logs/run.json"))
+        print("Run:", run["run_id"], "Dry run:", run["dry_run"])
+        if "logs/execution.log" in archive.namelist():
+            print(archive.read("logs/execution.log").decode("utf-8", "replace"))
+PY
+```
+
+Expect exit code `0`, `entrypoint_started` true, `dry_run` false and the new
+greeting in the execution log. Use that Result as the reference for a follow-up
+Task. If you commit or edit the files yourself first, create a fresh State.
+
+When finished, run `patchharbor unregister "$demo/project"` to remove the demo
+from your registry. Run `cd -` to leave the checkout. The files remain under
+`$demo` for inspection.
 
 ## Development and integration
 
