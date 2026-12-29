@@ -655,7 +655,7 @@ getestet werden.
 
 ### 5.1 Sicherer Mehr-Repository-Pfad und lokale Konfiguration
 
-Die Befehlsreferenz der README und die Parserhilfe
+Die [Befehlsreferenz](../../../README.md#command-reference) und die Parserhilfe
 beschreiben die vollständige Syntax. `patchharbor --help` zeigt Gruppen und
 Befehle, `patchharbor help [TOPIC]` die Anleitungen. Beide Programme unterstützen
 `-h`/`--help`, `--plain` und `--no-color`. Core akzeptiert zusätzlich `-v`/`--verbose`
@@ -736,7 +736,7 @@ Jedes Abschlussobjekt besitzt exakt diese Top-Level-Felder:
 | `error` | Objekt oder `null` | Strukturierter PatchHarbor-Tool-Fehler, soweit vorhanden. |
 | `process_exit_code` | Integer | Tatsächlich zurückgegebener Prozess-Exit-Code. |
 
-Ein nicht-null `error`-Objekt besitzt exakt:
+Ein nicht-null `error`-Objekt enthält folgende gemeinsame Felder. `runtime.export` ergänzt `code`, `unavailable_reason` und `published_path`.
 
 | Feld | Typ | Bedeutung |
 |---|---|---|
