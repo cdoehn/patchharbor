@@ -118,7 +118,7 @@ TOPICS = {
           Freeze or release automatic package upgrades explicitly:
             sudo apt-mark hold patchharbor
             sudo apt-mark unhold patchharbor
-          A Debian revision such as 2.0.5-2 changes packaging without relabeling
+          A Debian revision such as 2.0.6-2 changes packaging without relabeling
           the product or its canonical Core-PYZ. Old package files remain immutable.
 
         CHANGING INSTALLATION ROUTES AND UPDATING

@@ -18,7 +18,7 @@ from tools import pyz_bootstrap
 # Keep previous releases and a future version; positive cases below use __version__.
 FOREIGN_VERSIONS = tuple(
     version for version in (
-        '1.9.1', '2.0.0', '2.0.1', '2.0.2', '2.0.3', '2.0.4', '2.0.5', '99.0.0'
+        '1.9.1', '2.0.0', '2.0.1', '2.0.2', '2.0.3', '2.0.4', '2.0.5', '2.0.6', '99.0.0'
     ) if version != __version__
 )
 

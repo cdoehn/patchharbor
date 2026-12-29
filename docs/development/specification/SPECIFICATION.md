@@ -21,9 +21,9 @@
 **Dateiname:** `SPECIFICATION.md`<br>
 **Historischer Basisvertrag – Versionsangabe nur für dessen ursprünglichen Stand:**<br>
 **Produktversion:** `1.2.1`<br>
-**Aktuelle Quellversion:** `2.0.5`; [Release-Umfang und Versionswechsel](../release-2.0.5.md). Veröffentlichung nur nach den vollständigen Release-Gates.<br>
-**Spezifikationsstand:** 2026-11-11 · PH-200: ScriptBundle und eigenständiger deprecated Skriptaufruf.<br>
-**Status:** Verbindlicher Bestands- und Zielvertrag mit den unten erklärten Ergänzungen. Aktueller Fortschritt steht im Plan PH-200; historische Nachweise bleiben erhalten.<br>
+**Aktuelle Quellversion** [2.0.6 mit Release-Umfang und Versionswechsel](../release-2.0.6.md). Die Veröffentlichung setzt alle Release-Prüfungen voraus.<br>
+**Spezifikationsstand** 29. Dezember 2026 · Vollständige englische README und Offline-Hilfe gemäß § 4.4.<br>
+**Status** Der aktuelle Paketvertrag und die Ergänzungen zu dieser Spezifikation sind verbindlich. Die früheren Umsetzungspläne dokumentieren ihren jeweiligen Stand.<br>
 **RIV-Status:** 18/18 Umsetzungsschritte samt Abschlusskorrektur durch Bundle 015 und CI-Run 37306630290 auf `a02391dc045d42e317b3e766f0b1e9fa8dfadec1` bestätigt; Plan abgeschlossen.<br>
 **Watcher-Ereignisse:** Ereignisgesteuerter Watcher Bestandteil der bestätigten Basis; historische WE-Zwischenstände aktivieren keinen neuen Watcher-Plan.<br>
 **Projektname:** `PatchHarbor`<br>
@@ -31,8 +31,7 @@
 **Skriptmarker:** `# PATCHHARBOR`<br>
 **Patch-Paketmarker:** `patch-harbor`
 
-Der aktive Auftrag steht in
-[`docs/development/plans/2.0.0/commit-plan.md`](../plans/2.0.0/commit-plan.md), Ziel **2.0.0**.
+Der [Plan für 2.0.0](../plans/2.0.0/commit-plan.md) dokumentiert den Übergang zu den heutigen Paketarten.
 `200-01.W` trennt den eigenständigen `ScriptBundle`-Runner und benennt dessen
 öffentliche Python-Funktion direkt in `api.run_scripts` um. `api.run` entfällt;
 es gibt keine Python-API-Kompatibilitätspflicht. `fs run` und `run_scripts`

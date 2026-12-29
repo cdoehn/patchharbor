@@ -10,7 +10,9 @@ The workflow is generic: filenames derive from the requested actual version.
 The release operator records the complete confirmed Execute commit and verifies
 that it was normally pushed to `dev`. Development records the permitted static or runtime checks separately.
 Execute must complete its full parallel suite before each
-actual commit. The Execute entrypoint never tags, runs CI or publishes a release.
+actual commit. With explicit authorization the entrypoint may push the final
+tested commit to `dev` and request its acceptance run. Keep integration, tagging
+and publication separate from local execution.
 Historical releases are not rebuilt or relabeled.
 
 Preserve the repository's LF attributes for canonical Core sources, packaged
@@ -19,30 +21,27 @@ PYZ bytes as Linux. The distribution probe captures its own host metadata before
 installing the export audit hook; the public export remains guarded against
 network and subprocess operations on every platform.
 
-1. Dispatch `prepare` on `dev` with `release_version`, `expected_commit` (full
-   40-character SHA) and a unique `handoff_id`. The job refuses a different or
-   dirty checkout or an existing conflicting tag. It builds once, installs
-   wheel and sdist freshly, exports through API/CLI/PYZ without Git or network,
-   and runs the clean/dirty public consumer proof. Preparation needs no tag or
-   previous CI. The `patchharbor-prepared-release` artifact holds the exact
-   candidate assets and evidence for 14 days. Record its Run-ID and download it.
-2. Check the candidate manifest and full hashes, and record whether the release
-   tag already exists. A separately authorized new tag is created only
-   after the complete acceptance run succeeds. Never move an existing tag or
-   overwrite its assets.
-3. Dispatch `none` with the same full `expected_commit` and another unique
-   `handoff_id`. This runs the existing 13 native Python/Linux/Windows/shell and
-   Docker lanes. Wait for the complete run and retain its Run-ID. On failure,
-   correct the proved failure through Execute before trying a new candidate.
-   Never treat a green run at another HEAD as release approval. Branch
-   integration and tag creation follow the current explicit release order.
-   Keep the tag on the exact accepted commit. Existing tags are never moved.
-4. Dispatch `publish` on the same commit with `release_version`,
-   `expected_commit`, `acceptance_run_id` and `prepared_run_id`. It verifies the
-   successful exact-commit preparation run, downloads its original files,
-   validates all acceptance artifacts and compares every lane's canonical PYZ
-   hash with the candidate. No candidate rebuild occurs. An existing exact tag
-   is mandatory before writing a release. Write permission exists only here.
+## Release sequence for 2.0.6
+
+1. Dispatch `none` on `dev` for the full tested SHA with a unique `handoff_id`.
+   Verify the exact branch, commit and successful completion of all 13 native
+   Python, Linux, Windows, shell and Docker lanes. Save the Run-ID. On failure,
+   repair through Execute and qualify the resulting new commit again.
+2. Recheck both remote heads, fast-forward `main` to the accepted commit and
+   dispatch `none` on `main` for the same SHA. Verify all 13 lanes and the Main
+   test badge. Keep both acceptance records. Stop on branch divergence.
+3. Only after Main passes, dispatch `prepare` on the identical `dev` commit.
+   The publisher requires Dev acceptance and preparation records, and the DEB
+   attestation verifier checks `refs/heads/dev`. Preparation builds the candidate
+   once, installs the wheel and sdist independently and verifies canonical
+   API, CLI and PYZ exports, public consumers and the installed DEB. Require
+   all three Ubuntu jobs and retain the Run-ID and original assets from
+   `patchharbor-prepared-release` before its 14-day expiration.
+4. Verify the manifest, checksums and commit again. Create the authorized
+   product tag on the tested Main commit. Never move a tag. Dispatch `publish`
+   on `main` with the Dev acceptance and preparation Run-IDs. The workflow
+   verifies both runs, checks the exact tag and compares each lane's canonical
+   PYZ hash with the original prepared bytes. Only this stage can publish.
 5. The publisher creates a marked draft or resumes only its own matching draft,
    uploads the exact six files without clobber, downloads all draft assets and
    compares them with the originals, then publishes. It downloads the published
@@ -53,17 +52,16 @@ network and subprocess operations on every platform.
    artifacts. Prefer a normal fast-forward when applicable; verify both heads
    immediately before an authorized update. Never force a branch or tag.
 
-The [2.0.5 release notes](release-2.0.5.md) describe the current source and
-package-version transition. The earlier `patchharbor help installation`
-records its historical preparation; local candidates never replace GitHub
-gates. Each publication or installation requires its own authorization.
-
-Example preparation and acceptance dispatches (set the actual full values):
+See [2.0.6 release preparation](release-2.0.6.md) for scope and package
+compatibility. Use the complete SHA for `COMMIT` and separate handoff IDs.
+Issue each dispatch only after the preceding checks and branch or tag updates.
+Reconcile an ambiguous dispatch by its handoff ID before any retry.
 
 ```bash
+gh workflow run acceptance-tests.yml --repo cdoehn/patchharbor --ref dev -f release_action=none -f expected_commit="$COMMIT" -f handoff_id="$DEV_ID"
+gh workflow run acceptance-tests.yml --repo cdoehn/patchharbor --ref main -f release_action=none -f expected_commit="$COMMIT" -f handoff_id="$MAIN_ID"
 gh workflow run acceptance-tests.yml --repo cdoehn/patchharbor --ref dev -f release_action=prepare -f release_version="$VERSION" -f expected_commit="$COMMIT" -f handoff_id="$PREPARE_ID"
-gh workflow run acceptance-tests.yml --repo cdoehn/patchharbor --ref dev -f release_action=none -f expected_commit="$COMMIT" -f handoff_id="$CI_ID"
-gh workflow run acceptance-tests.yml --repo cdoehn/patchharbor --ref dev -f release_action=publish -f release_version="$VERSION" -f expected_commit="$COMMIT" -f acceptance_run_id="$CI_RUN" -f prepared_run_id="$PREPARE_RUN" -f handoff_id="$PUBLISH_ID"
+gh workflow run acceptance-tests.yml --repo cdoehn/patchharbor --ref main -f release_action=publish -f release_version="$VERSION" -f expected_commit="$COMMIT" -f acceptance_run_id="$DEV_CI_RUN" -f prepared_run_id="$PREPARE_RUN" -f handoff_id="$PUBLISH_ID"
 ```
 
 The required download files for a version `X.Y.Z` are:

@@ -19,9 +19,9 @@ or subcommand `--help`. This directory holds engineering contracts and records.
 ## Working on PatchHarbor
 
 - [Development and Apply workflow](workflow.md)
-- [Current CLI/cache/cleanup commit plan](cli-cache-cleanup/commit-plan.md)
+- [CLI/cache/cleanup commit history](cli-cache-cleanup/commit-plan.md)
 - [Test parallelism](test-parallelism.md), [timing](test-timing.md) and [diagnostics](test-diagnostics.md)
-- [Release procedure](release-runtime.md) and [2.0.5 release preparation](release-2.0.5.md) and [DEB/APT release procedure](debian-release.md)
+- [Release procedure](release-runtime.md), [2.0.6 release preparation](release-2.0.6.md) and [DEB/APT release procedure](debian-release.md)
 - [Specification history](specification/SPECIFICATION.md) and [plan history](plans/2.0.0/commit-plan.md)
 
 Historical plans and specification changelogs describe their recorded builds.
@@ -38,4 +38,4 @@ examples live in `examples/` and are tested through their actual consumers.
 
 
 The [outcome and data-contract refactoring plan](plans/right-contracts/commit-plan.md)
-covers the next development bundle and its independent full-suite Apply gates.
+records the scope of that refactoring and its independent full-suite Apply gates.

@@ -17,7 +17,7 @@ Commits may be grouped into a larger bundle when they are coherent, complete and
 individually reviewable. Follow Work (usable behavior), Right (contract and edge
 cases), Clean (structure without new behavior). A delivery starts no CI, push,
 tag, release, installer or service replacement unless explicitly authorized.
-The current bundle authorizes native Apply execution only.
+Record the authorized follow-up operations with the bundle. Keep each push and CI run bound to the exact tested commit.
 
 Product performance measurements are deferred to a separate explicit task.
 Record preparation separately from operation time, bind measurements to actual

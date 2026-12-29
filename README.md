@@ -99,16 +99,16 @@ Transfer the verified file to the target. Installation needs no network when
 the Ubuntu dependencies are already present.
 
 ```bash
-gh release download v2.0.5 --repo cdoehn/patchharbor \
-  --pattern patchharbor_2.0.5-1_amd64.deb --pattern SHA256SUMS
+gh release download v2.0.6 --repo cdoehn/patchharbor \
+  --pattern patchharbor_2.0.6-1_amd64.deb --pattern SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify ./patchharbor_2.0.5-1_amd64.deb --repo cdoehn/patchharbor
+gh attestation verify ./patchharbor_2.0.6-1_amd64.deb --repo cdoehn/patchharbor
 ```
 
 After both checks succeed, install the same bytes on the target.
 
 ```bash
-sudo apt install --no-install-recommends ./patchharbor_2.0.5-1_amd64.deb
+sudo apt install --no-install-recommends ./patchharbor_2.0.6-1_amd64.deb
 ```
 
 ### pipx and uv
@@ -118,7 +118,7 @@ For a single user, install the full release wheel with either
 Use the wheel URL directly. You do not need a package index entry for PatchHarbor.
 
 ```bash
-wheel=https://github.com/cdoehn/patchharbor/releases/download/v2.0.5/patchharbor-2.0.5-py3-none-any.whl
+wheel=https://github.com/cdoehn/patchharbor/releases/download/v2.0.6/patchharbor-2.0.6-py3-none-any.whl
 pipx install "$wheel"
 pipx ensurepath
 ```
@@ -126,7 +126,7 @@ pipx ensurepath
 For uv, use the following commands instead.
 
 ```bash
-uv tool install https://github.com/cdoehn/patchharbor/releases/download/v2.0.5/patchharbor-2.0.5-py3-none-any.whl
+uv tool install https://github.com/cdoehn/patchharbor/releases/download/v2.0.6/patchharbor-2.0.6-py3-none-any.whl
 uv tool update-shell
 ```
 
@@ -137,10 +137,10 @@ settings for later management of this installation.
 ```bash
 sudo env PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin \
   PIPX_MAN_DIR=/usr/local/share/man \
-  pipx install "https://github.com/cdoehn/patchharbor/releases/download/v2.0.5/patchharbor-2.0.5-py3-none-any.whl"
+  pipx install "https://github.com/cdoehn/patchharbor/releases/download/v2.0.6/patchharbor-2.0.6-py3-none-any.whl"
 ```
 
-To build from source instead, use `pipx install "git+https://github.com/cdoehn/patchharbor.git@v2.0.5"`.
+To build from source instead, use `pipx install "git+https://github.com/cdoehn/patchharbor.git@v2.0.6"`.
 Replace the tag with `@dev` for a development build. Source builds require Git
 and build dependencies. To verify the exact published wheel first, download it
 along with `SHA256SUMS`, check the digest and install its local path.
@@ -152,7 +152,7 @@ below selects Python 3.12. Choose an installed, supported CPython version.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install "https://github.com/cdoehn/patchharbor/releases/download/v2.0.5/patchharbor-2.0.5-py3-none-any.whl"
+.\.venv\Scripts\python.exe -m pip install "https://github.com/cdoehn/patchharbor/releases/download/v2.0.6/patchharbor-2.0.6-py3-none-any.whl"
 .\.venv\Scripts\patchharbor.exe --version
 .\.venv\Scripts\patchharbor-watcher.exe --help
 ```
@@ -164,12 +164,12 @@ give the same isolated installation.
 
 ### Standalone Core
 
-Download `patchharbor-2.0.5.pyz` and `SHA256SUMS` from the same release. Compare
+Download `patchharbor-2.0.6.pyz` and `SHA256SUMS` from the same release. Compare
 the file's SHA-256 with a trusted digest before running it.
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
-python3 -I -S -B ./patchharbor-2.0.5.pyz --help
+python3 -I -S -B ./patchharbor-2.0.6.pyz --help
 ```
 
 Use that Python invocation in place of `patchharbor` for Core commands. It

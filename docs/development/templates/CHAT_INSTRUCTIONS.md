@@ -239,7 +239,7 @@ Genau eine Root-`task.json`, exakt acht Felder:
 {
   "marker": "patch-harbor-task-bundle",
   "format_version": 3,
-  "patchharbor_version": "2.0.5",
+  "patchharbor_version": "2.0.6",
   "repo_id": "<unverändert aus context.json>",
   "base_commit": "<unverändert aus context.json>",
   "state_fingerprint": "<unverändert aus context.json>",
