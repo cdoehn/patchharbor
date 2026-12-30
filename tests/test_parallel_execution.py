@@ -19,6 +19,11 @@ def test_real_workers_have_disjoint_files_registry_and_locks(tmp_path: Path, wor
     suite.mkdir()
     output = tmp_path / "records"
     output.mkdir()
+    # A worker crossing the suite boundary must fail deterministically, even
+    # when there is no concurrent cleanup in the system temporary directory.
+    (tmp_path / "conftest.py").write_text(
+        'raise AssertionError("collected outside the generated suite")\n', encoding="utf-8"
+    )
     (suite / "conftest.py").write_text('pytest_plugins = ["tests.isolation_support"]\n', encoding="utf-8")
     (suite / "test_workers.py").write_text(textwrap.dedent("""
         import json, os, pathlib
@@ -28,7 +33,8 @@ def test_real_workers_have_disjoint_files_registry_and_locks(tmp_path: Path, wor
         from tests.registration_support import create_repository
 
         @pytest.mark.parametrize('number', range(16))
-        def test_resources(number, tmp_path):
+        def test_resources(number, tmp_path, pytestconfig):
+            assert pytestconfig.rootpath == pathlib.Path(__file__).resolve().parent
             paths = registration_user_paths()
             repository = create_repository(tmp_path / 'repository')
             with registry_lock(paths):
@@ -44,7 +50,7 @@ def test_real_workers_have_disjoint_files_registry_and_locks(tmp_path: Path, wor
     """), encoding="utf-8")
     report = tmp_path / "junit.xml"
     completed = run_development_tests(
-        ["--workers", workers, "--", str(suite), "--junitxml", str(report)], cwd=tmp_path,
+        ["--workers", workers], suite=suite, junit=report,
         environment_overrides={
             "PH_TEST_RECORDS": str(output),
             "GIT_DIR": str(tmp_path / "not-a-repository"),

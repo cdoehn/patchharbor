@@ -98,7 +98,7 @@ def _real_suite(tmp_path: Path, body: str, *, config: str = "") -> tuple[subproc
     (suite / "conftest.py").write_text(textwrap.dedent(config), encoding="utf-8")
     junit = tmp_path / "report.xml"
     completed = run_development_tests(
-        ["--serial", "--", str(suite), "--junitxml", str(junit)], cwd=tmp_path,
+        ["--serial"], suite=suite, junit=junit,
         environment_overrides={"PYTEST_ADDOPTS": "--lf -k a_test_that_does_not_exist --session-timeout=0"},
     )
     return completed, junit
@@ -123,6 +123,19 @@ def test_real_pytest_results_survive_launcher(tmp_path, body, config, status, ta
     else:
         assert not document.findall(".//failure")
         assert not document.findall(".//error")
+
+
+def test_nested_launcher_collects_only_the_requested_suite(tmp_path) -> None:
+    (tmp_path / "conftest.py").write_text(
+        'raise AssertionError("unexpected parent conftest")\n', encoding="utf-8"
+    )
+    completed, _ = _real_suite(tmp_path, """
+        from pathlib import Path
+
+        def test_collection_root(pytestconfig):
+            assert pytestconfig.rootpath == Path(__file__).resolve().parent
+    """)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
 
 
 def test_empty_collection_is_not_a_successful_suite(tmp_path) -> None:

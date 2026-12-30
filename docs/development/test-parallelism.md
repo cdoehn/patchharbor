@@ -22,6 +22,12 @@ Intentional dynamic imports are cleaned up explicitly; ordinary lazy imports are
 not universally unloaded. Stateful caches need explicit isolation. Packaging
 uses private source copies. Tests never install/start a real systemd service.
 
+Nested launcher probes pass the generated suite as both `--rootdir` and
+`--confcutdir`. The launcher starts pytest in the checkout, which may be on
+another drive on Windows. The explicit boundary keeps collection inside the
+suite and prevents workers from inspecting transient files in a shared parent.
+Each probe keeps its own fixtures and writes its JUnit report outside the suite.
+
 ## Current controller contract
 
 `tools/test_evidence.py` transports pytest/xdist events; `tools/test_results.py`

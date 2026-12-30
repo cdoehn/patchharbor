@@ -11,16 +11,25 @@ from tests.platform_support import PROJECT_ROOT
 
 
 def run_development_tests(
-    arguments: Sequence[str],
+    mode: Sequence[str],
     *,
-    cwd: Path,
+    suite: Path,
+    junit: Path,
     environment_overrides: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    """Run the real launcher with collection confined to one generated suite."""
     environment = os.environ.copy()
     if environment_overrides:
         environment.update(environment_overrides)
+    # The launcher starts pytest from PROJECT_ROOT. A suite on another drive
+    # can otherwise make Windows workers stat unrelated, short-lived Temp entries.
+    suite = suite.resolve(strict=True)
+    arguments = [
+        *mode, "--", f"--rootdir={suite}", f"--confcutdir={suite}",
+        str(suite), "--junitxml", str(junit.resolve()),
+    ]
     return subprocess.run(
         [sys.executable, str(PROJECT_ROOT / "tools" / "run_tests.py"), *arguments],
-        cwd=cwd, env=environment, text=True,
+        cwd=suite, env=environment, text=True,
         capture_output=True, check=False,
     )
