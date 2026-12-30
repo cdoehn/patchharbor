@@ -13,6 +13,20 @@
       "source_commit": "10c9aa2c40ef4be60d22abfb46257f87967b8259",
       "tag": "v2.0.5",
       "version": "2.0.5"
+    },
+    {
+      "debian": {
+        "architecture": "amd64",
+        "filename": "patchharbor_2.0.6-1_amd64.deb",
+        "revision": 1,
+        "runtime_sha256": "e764f3ba0853a4a5c6a1e9d16a8c36d43486b60e0be39a9e8557a33a27cff8a6",
+        "sha256": "b6eab8fc332a705031b88645729b42a08ca6cd1e4a2516b2fdc03079d5c8c5ed",
+        "size": 423996,
+        "version": "2.0.6-1"
+      },
+      "source_commit": "f094950c8896ee41140a776c1dec53edb10fc8c3",
+      "tag": "v2.0.6",
+      "version": "2.0.6"
     }
   ],
   "schema": 1

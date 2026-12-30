@@ -5,8 +5,8 @@ Codename: stable
 Architectures: amd64
 Components: main
 Description: Verified PatchHarbor releases
-Date: Sat, 12 Dec 2026 09:51:28 GMT
+Date: Wed, 30 Dec 2026 10:10:12 GMT
 SHA256:
- e2db6b591ffe25470bc3457049aeea226fb843368c60845206f7979a0c24dff3 638 main/binary-amd64/Packages
- 2a43652e630dcf7d6f1fc559eede34b89a91f9e1700e6dcfab7274309e704e61 436 main/binary-amd64/Packages.gz
- 57d1724938c8d4739954ca58f0e83da7b33082582f7d1bd97d587b335ea64eac 535 patchharbor-packages.json
+ 36b201afe84e44b42c8065cdc33360bc5d6310f79c005f3497d437cbc74429bb 1276 main/binary-amd64/Packages
+ f8a6f5c0db66345cc8cdf373949c58a19dfa3e6b5c13ac82c2218afb61fc088d 510 main/binary-amd64/Packages.gz
+ 53c55738316abcc2e3a6cb2ec4db6fd0a752b1b013c0072241bb23ec35a22146 1032 patchharbor-packages.json
